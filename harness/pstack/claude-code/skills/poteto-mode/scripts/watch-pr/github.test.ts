@@ -404,17 +404,16 @@ describe("context and stack discovery", () => {
     expect(reader.calls).toEqual([]);
   });
 
-  it("uses the local origin before currentPr for an explicit number", async () => {
-    const reader = fakeReader({ origin: { owner: "local", repo: "checkout" } });
+  it("takes the repository of an explicit number from gh, not the origin remote", async () => {
+    const current = { owner: "upstream", repo: "repo", number: context.number };
     expect(
       await resolveContext({
-        reader,
+        reader: fakeReader({ current }),
         owner: null,
         repo: null,
         pr: context.number,
       })
-    ).toEqual({ owner: "local", repo: "checkout", number: context.number });
-    expect(reader.calls).toEqual(["originRepo"]);
+    ).toEqual(current);
   });
 
   it("orders the connected stack bottom-to-top", () => {
